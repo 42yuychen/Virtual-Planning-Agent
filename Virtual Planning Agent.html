@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Virtual Planning Agent</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Planning Agent</title>
 <style>
+    * { box-sizing: border-box; }
     body {
-        font-family: Arial, sans-serif;
+        font-family: 'Segoe UI', sans-serif;
         background: #0f172a;
         color: white;
         margin: 0;
@@ -15,10 +17,65 @@
     }
     header {
         background: #1e293b;
-        padding: 15px;
-        text-align: center;
+        padding: 15px 20px;
+        border-bottom: 1px solid #334155;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+    }
+    .header-title {
         font-size: 20px;
         font-weight: bold;
+    }
+    .tab-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .tab-btn {
+        padding: 10px 16px;
+        border: 1px solid #475569;
+        border-radius: 8px;
+        background: #334155;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .tab-btn.active {
+        background: #22c55e;
+        border-color: #22c55e;
+    }
+    .page {
+        display: none;
+        flex: 1;
+        min-height: 0;
+    }
+    .page.active {
+        display: flex;
+        flex-direction: column;
+    }
+    #plannerPage {
+        min-height: 0;
+    }
+    .planner-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+        gap: 16px;
+        flex: 1;
+        min-height: 0;
+        padding: 16px;
+    }
+    .planner-main, .planner-help {
+        background: #111827;
+        border: 1px solid #334155;
+        border-radius: 14px;
+        min-height: 0;
+    }
+    .planner-main {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
     }
     #chat {
         flex: 1;
@@ -27,58 +84,266 @@
     }
     .msg {
         margin: 10px 0;
-        padding: 10px;
+        padding: 12px;
         border-radius: 10px;
-        max-width: 70%;
+        max-width: 80%;
+        line-height: 1.5;
+        white-space: pre-wrap;
     }
     .user {
         background: #3b82f6;
         margin-left: auto;
+        border-bottom-right-radius: 2px;
     }
     .bot {
         background: #334155;
+        margin-right: auto;
+        border-bottom-left-radius: 2px;
     }
     #inputArea {
         display: flex;
-        padding: 10px;
+        padding: 15px;
         background: #1e293b;
+        gap: 10px;
+        border-top: 1px solid #334155;
     }
     input {
         flex: 1;
-        padding: 10px;
+        padding: 12px;
         border-radius: 8px;
-        border: none;
+        border: 1px solid #475569;
+        background: #0f172a;
+        color: white;
+        outline: none;
     }
     button {
-        margin-left: 10px;
-        padding: 10px 15px;
+        padding: 10px 20px;
         border: none;
         border-radius: 8px;
         background: #22c55e;
         color: white;
+        font-weight: bold;
         cursor: pointer;
     }
-    .task {
-        background: #475569;
-        margin: 5px 0;
-        padding: 8px;
+    button:hover {
+        background: #16a34a;
+    }
+    .planner-help {
+        padding: 18px;
+        overflow-y: auto;
+    }
+    .help-title {
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+    .help-subtitle {
+        color: #94a3b8;
+        font-size: 14px;
+        margin-bottom: 14px;
+    }
+    .help-card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 12px;
+    }
+    .help-card h3 {
+        margin: 0 0 10px;
+        font-size: 16px;
+    }
+    .help-card ul {
+        margin: 0;
+        padding-left: 18px;
+        color: #e2e8f0;
+        line-height: 1.7;
+    }
+    .help-card code {
+        background: #0f172a;
+        padding: 2px 6px;
         border-radius: 6px;
+        border: 1px solid #334155;
+        color: #bfdbfe;
+    }
+    #calendarPage {
+        padding: 18px;
+        overflow-y: auto;
+        gap: 16px;
+    }
+    .calendar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .calendar-title {
+        font-size: 22px;
+        font-weight: 700;
+    }
+    .calendar-subtitle {
+        color: #94a3b8;
+        font-size: 14px;
+    }
+    .timesheet-wrap {
+        background: #111827;
+        border: 1px solid #334155;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th, td {
+        border-bottom: 1px solid #334155;
+        padding: 12px;
+        text-align: left;
+        vertical-align: top;
+    }
+    th {
+        background: #1e293b;
+        font-size: 14px;
+        color: #cbd5e1;
+    }
+    td.time-col {
+        width: 110px;
+        color: #93c5fd;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    td.task-col {
+        color: #e2e8f0;
+    }
+    .task-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .task-label {
+        font-weight: 600;
+    }
+    .empty-cell {
+        color: #64748b;
+    }
+    .task-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .task-actions button {
+        padding: 8px 12px;
+    }
+    .edit-btn {
+        background: #f59e0b;
+    }
+    .edit-btn:hover {
+        background: #d97706;
+    }
+    .delete-btn {
+        background: #ef4444;
+    }
+    .delete-btn:hover {
+        background: #dc2626;
+    }
+    .calendar-note {
+        color: #94a3b8;
+        font-size: 13px;
+        padding: 12px 14px;
+        background: #1e293b;
+        border-top: 1px solid #334155;
+    }
+    @media (max-width: 900px) {
+        .planner-layout {
+            grid-template-columns: 1fr;
+        }
     }
 </style>
 </head>
 <body>
 
-<header>🧠 Virtual Planning Agent</header>
+<header>
+    <div class="header-title">🧠 Smart Planning Agent</div>
+    <div class="tab-buttons">
+        <button id="plannerTab" class="tab-btn active" onclick="openTab('planner')">🧠 Smart Planning Agent</button>
+        <button id="calendarTab" class="tab-btn" onclick="openTab('calendar')">📅 Calendar</button>
+    </div>
+</header>
 
-<div id="chat"></div>
+<div id="plannerPage" class="page active">
+    <div class="planner-layout">
+        <div class="planner-main">
+            <div id="chat"></div>
+            <div id="inputArea">
+                <input id="userInput" placeholder="e.g., 'add gym at 17:00' or 'add code'">
+                <button onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+        <aside class="planner-help">
+            <div class="help-title">📘 Beginner Commands</div>
+            <div class="help-subtitle">All supported commands are shown here so beginners can use the planner more easily.</div>
 
-<div id="inputArea">
-    <input id="userInput" placeholder="Type your task or ask for a plan...">
-    <button onclick="sendMessage()">Send</button>
+            <div class="help-card">
+                <h3>Basic commands</h3>
+                <ul>
+                    <li><code>add gym at 18:00</code> → add a task with a specific time</li>
+                    <li><code>add drink water</code> → add a task without a fixed time</li>
+                    <li><code>show</code> → show all saved tasks</li>
+                    <li><code>plan</code> → generate an optimized schedule</li>
+                    <li><code>clear</code> → delete all tasks</li>
+                </ul>
+            </div>
+
+            <div class="help-card">
+                <h3>Examples</h3>
+                <ul>
+                    <li><code>add study C at 20:00</code></li>
+                    <li><code>add buy groceries</code></li>
+                    <li><code>show my tasks</code></li>
+                    <li><code>make a plan</code></li>
+                </ul>
+            </div>
+
+            <div class="help-card">
+                <h3>Calendar / Timesheet</h3>
+                <ul>
+                    <li>Open <strong>Calendar</strong> in the top right corner</li>
+                    <li>Edit a task with <strong>訂正 / Edit</strong></li>
+                    <li>Remove a task with <strong>刪除 / Delete</strong></li>
+                    <li>Tasks with no time will appear in the <strong>Auto-scheduled</strong> section</li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<div id="calendarPage" class="page">
+    <div class="calendar-header">
+        <div>
+            <div class="calendar-title">📅 Calendar Timesheet</div>
+            <div class="calendar-subtitle">A simple timesheet view for your saved tasks. You can edit or delete tasks here.</div>
+        </div>
+    </div>
+    <div class="timesheet-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Task</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="timesheetBody"></tbody>
+        </table>
+        <div class="calendar-note">Tip: tasks added without a time are still saved and shown under Auto-scheduled.</div>
+    </div>
 </div>
 
 <script>
-let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let tasks = JSON.parse(localStorage.getItem("smart_tasks")) || [];
 
 function addMessage(text, sender) {
     const chat = document.getElementById("chat");
@@ -90,83 +355,264 @@ function addMessage(text, sender) {
 }
 
 function saveTasks() {
-    localStorage.setItem("tasks", JSON.stringify(tasks));
+    localStorage.setItem("smart_tasks", JSON.stringify(tasks));
 }
 
-function showTasks() {
-    let list = "📋 Your Tasks:\n";
-    tasks.forEach((t, i) => {
-        list += (i+1) + ". " + t + "\n";
+function openTab(tabName) {
+    const plannerPage = document.getElementById("plannerPage");
+    const calendarPage = document.getElementById("calendarPage");
+    const plannerTab = document.getElementById("plannerTab");
+    const calendarTab = document.getElementById("calendarTab");
+
+    plannerPage.classList.remove("active");
+    calendarPage.classList.remove("active");
+    plannerTab.classList.remove("active");
+    calendarTab.classList.remove("active");
+
+    if (tabName === "planner") {
+        plannerPage.classList.add("active");
+        plannerTab.classList.add("active");
+    } else {
+        calendarPage.classList.add("active");
+        calendarTab.classList.add("active");
+        renderTimesheet();
+    }
+}
+
+function formatHour(hour) {
+    return `${String(hour).padStart(2, '0')}:00`;
+}
+
+function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.innerText = text;
+    return div.innerHTML;
+}
+
+function sortTasksForDisplay(taskList) {
+    return [...taskList].sort((a, b) => {
+        if (a.time !== null && b.time !== null) return a.time - b.time;
+        if (a.time !== null) return -1;
+        if (b.time !== null) return 1;
+        return 0;
     });
-    return list || "No tasks yet.";
+}
+
+function renderTimesheet() {
+    const timesheetBody = document.getElementById("timesheetBody");
+    timesheetBody.innerHTML = "";
+
+    if (tasks.length === 0) {
+        timesheetBody.innerHTML = `
+            <tr>
+                <td class="time-col">--</td>
+                <td class="task-col empty-cell">No tasks yet. Add tasks in Smart Planning Agent first.</td>
+                <td class="empty-cell">--</td>
+            </tr>
+        `;
+        return;
+    }
+
+    const sortedTasks = sortTasksForDisplay(tasks);
+    const timedTasks = sortedTasks.filter(task => task.time !== null && task.time !== undefined && !Number.isNaN(task.time));
+    const autoTasks = sortedTasks.filter(task => task.time === null || task.time === undefined || Number.isNaN(task.time));
+
+    timedTasks.forEach(task => {
+        const originalIndex = tasks.indexOf(task);
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td class="time-col">${escapeHtml(formatHour(task.time))}</td>
+            <td class="task-col"><div class="task-label">${escapeHtml(task.name)}</div></td>
+            <td>
+                <div class="task-actions">
+                    <button class="edit-btn" onclick="editTask(${originalIndex})">訂正 / Edit</button>
+                    <button class="delete-btn" onclick="deleteTask(${originalIndex})">刪除 / Delete</button>
+                </div>
+            </td>
+        `;
+        timesheetBody.appendChild(row);
+    });
+
+    if (autoTasks.length > 0) {
+        autoTasks.forEach((task, autoIndex) => {
+            const originalIndex = tasks.indexOf(task);
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td class="time-col">Auto ${autoIndex + 1}</td>
+                <td class="task-col"><div class="task-label">${escapeHtml(task.name)}</div></td>
+                <td>
+                    <div class="task-actions">
+                        <button class="edit-btn" onclick="editTask(${originalIndex})">訂正 / Edit</button>
+                        <button class="delete-btn" onclick="deleteTask(${originalIndex})">刪除 / Delete</button>
+                    </div>
+                </td>
+            `;
+            timesheetBody.appendChild(row);
+        });
+    }
+}
+
+function parseTaskInput(input) {
+    const timeRegex = /at (\d{1,2}):(\d{2})/i;
+    const match = input.match(timeRegex);
+
+    let taskName = input.replace(/^add\s+/i, "").trim();
+    let taskTime = null;
+
+    if (match) {
+        taskTime = parseInt(match[1], 10);
+        taskName = taskName.replace(match[0], "").trim();
+    }
+
+    return { name: taskName, time: taskTime };
 }
 
 function generatePlan() {
-    if (tasks.length === 0) return "You have no tasks to plan.";
+    if (tasks.length === 0) return "⚠️ No tasks to plan. Try adding one!";
 
-    let plan = "🗓️ Your Daily Plan:\n";
-    let hour = 9;
+    const now = new Date();
+    let currentHour = now.getHours();
+    let plan = `🗓️ Optimized Schedule:\n`;
 
-    tasks.forEach(task => {
-        plan += `${hour}:00 - ${task}\n`;
-        hour++;
+    let sortedTasks = sortTasksForDisplay(tasks);
+    let autoTimeCounter = currentHour + 1;
+
+    sortedTasks.forEach(task => {
+        let hourToDisplay;
+        if (task.time !== null) {
+            hourToDisplay = task.time;
+        } else {
+            hourToDisplay = autoTimeCounter % 24;
+            autoTimeCounter++;
+        }
+
+        let timeLabel = hourToDisplay < 10 ? `0${hourToDisplay}:00` : `${hourToDisplay}:00`;
+        plan += `🔹 ${timeLabel} - ${task.name}\n`;
     });
 
     return plan;
 }
 
-function botResponse(input) {
-    input = input.toLowerCase();
+function editTask(index) {
+    const currentTask = tasks[index];
+    if (!currentTask) return;
 
-    if (input.includes("add")) {
-        let task = input.replace("add", "").trim();
-        if (task) {
-            tasks.push(task);
-            saveTasks();
-            return "✅ Task added: " + task;
+    const newName = prompt("Edit task name:", currentTask.name);
+    if (newName === null) return;
+
+    const currentTimeValue = currentTask.time !== null ? `${String(currentTask.time).padStart(2, '0')}:00` : "";
+    const newTime = prompt("Edit time (HH:MM). Leave blank for auto-scheduled:", currentTimeValue);
+    if (newTime === null) return;
+
+    const trimmedName = newName.trim();
+    if (!trimmedName) {
+        alert("Task name cannot be empty.");
+        return;
+    }
+
+    let updatedTime = null;
+    const trimmedTime = newTime.trim();
+
+    if (trimmedTime) {
+        const timeMatch = trimmedTime.match(/^(\d{1,2}):(\d{2})$/);
+        if (!timeMatch) {
+            alert("Please use HH:MM format, for example 18:00.");
+            return;
         }
-        return "What task do you want to add?";
+        const hour = parseInt(timeMatch[1], 10);
+        const minute = parseInt(timeMatch[2], 10);
+        if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+            alert("Please enter a valid time.");
+            return;
+        }
+        updatedTime = hour;
     }
 
-    if (input.includes("show")) {
-        return showTasks();
+    tasks[index] = { name: trimmedName, time: updatedTime };
+    saveTasks();
+    renderTimesheet();
+}
+
+function deleteTask(index) {
+    const currentTask = tasks[index];
+    if (!currentTask) return;
+
+    const confirmed = confirm(`Delete "${currentTask.name}"?`);
+    if (!confirmed) return;
+
+    tasks.splice(index, 1);
+    saveTasks();
+    renderTimesheet();
+}
+
+function getHelpText() {
+    return [
+        "🤖 Beginner commands:",
+        "• add gym at 18:00",
+        "• add drink water",
+        "• show",
+        "• plan",
+        "• clear",
+        "• Open Calendar tab to edit or delete tasks"
+    ].join("\n");
+}
+
+function botResponse(input) {
+    const cleanInput = input.toLowerCase().trim();
+
+    if (cleanInput === "help" || cleanInput.includes("command")) {
+        return getHelpText();
     }
 
-    if (input.includes("plan")) {
-        return generatePlan();
+    if (cleanInput.startsWith("add ")) {
+        let taskObj = parseTaskInput(input);
+        if (taskObj.name) {
+            tasks.push(taskObj);
+            saveTasks();
+            renderTimesheet();
+            let timeInfo = taskObj.time !== null ? ` (set for ${String(taskObj.time).padStart(2, '0')}:00)` : "";
+            return `✅ Task Added: "${taskObj.name}"${timeInfo}`;
+        }
     }
 
-    if (input.includes("clear")) {
+    if (cleanInput.includes("show")) {
+        if (tasks.length === 0) return "📝 List is empty.";
+        return "📋 Tasks:\n" + tasks.map((t, i) => `${i+1}. ${t.name}${t.time !== null ? ' [at '+String(t.time).padStart(2, '0')+':00]' : ''}`).join("\n");
+    }
+
+    if (cleanInput.includes("plan")) return generatePlan();
+
+    if (cleanInput.includes("clear")) {
         tasks = [];
         saveTasks();
+        renderTimesheet();
         return "🧹 All tasks cleared.";
     }
 
-    return "🤖 Try commands like:\n- Add workout\n- Show tasks\n- Plan my day\n- Clear tasks";
+    return getHelpText();
 }
 
 function sendMessage() {
-    const input = document.getElementById("userInput");
-    const text = input.value.trim();
+    const inputField = document.getElementById("userInput");
+    const text = inputField.value.trim();
     if (!text) return;
 
     addMessage(text, "user");
+    inputField.value = "";
 
     setTimeout(() => {
-        const response = botResponse(text);
-        addMessage(response, "bot");
-    }, 500);
-
-    input.value = "";
+        addMessage(botResponse(text), "bot");
+    }, 400);
 }
 
-// Enter key support
-document.getElementById("userInput").addEventListener("keypress", function(e) {
+document.getElementById("userInput").addEventListener("keypress", (e) => {
     if (e.key === "Enter") sendMessage();
 });
 
-// Initial greeting
-addMessage("👋 Hi! I'm your planning agent.\nYou can say:\n- Add a task\n- Show tasks\n- Plan my day", "bot");
+window.onload = () => {
+    addMessage("👋 I've been upgraded! I can now understand specific times.\nType 'help' to see all beginner commands.", "bot");
+    renderTimesheet();
+};
 </script>
 
 </body>

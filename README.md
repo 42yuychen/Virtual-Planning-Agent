@@ -1,9 +1,9 @@
-# Advanced Planning Agent
+# Virtual Planning Agent
 
 ## English Version
 
 ### Overview
-Advanced Planning Agent is a simple browser-based planning tool built with HTML, CSS, and JavaScript. It provides a chat-style planner interface and a Calendar Timesheet page, allowing users to add tasks, generate a simple schedule, and manage saved tasks more easily.
+Virtual Planning Agent is a simple browser-based planning tool built with HTML, CSS, and JavaScript. It provides a chat-style planner interface and a Calendar Timesheet page, allowing users to add tasks, generate a simple schedule, and manage saved tasks more easily.
 
 This project is designed to be beginner-friendly. Users can interact with the planner using simple text commands, and they can also edit or delete tasks directly from the Calendar page.
 
@@ -139,7 +139,7 @@ Possible future upgrades:
 ## Traditional Chinese Version
 
 ### 專案概述
-Advanced Planning Agent 是一個使用 HTML、CSS 與 JavaScript 製作的瀏覽器規劃工具。它提供聊天式規劃介面，以及一個 Calendar Timesheet 頁面，讓使用者可以新增任務、產生簡單排程，並更方便地管理已儲存的任務。
+Virtual Planning Agent 是一個使用 HTML、CSS 與 JavaScript 製作的瀏覽器規劃工具。它提供聊天式規劃介面，以及一個 Calendar Timesheet 頁面，讓使用者可以新增任務、產生簡單排程，並更方便地管理已儲存的任務。
 
 這個專案特別偏向初學者友善設計。使用者可以透過簡單文字指令操作規劃工具，也可以直接在 Calendar 頁面中編輯或刪除任務。
 
